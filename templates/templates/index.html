@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Essence{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen flex flex-col">
+  <div class="container mx-auto px-4 py-16">
+    <!-- Welcome Section -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl md:text-6xl font-bold text-slate-900 mb-4" style="font-family: 'Playfair Display', serif;">
+        Welcome to Eyedea & Co
+      </h1>
+      <p class="text-xl text-slate-600 max-w-2xl mx-auto">
+        Discover your signature scent in our luxury perfume boutique and other products
+      </p>
+    </div>
+
+    <!-- Features Section -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12 max-w-5xl mx-auto">
+      <div class="bg-white/60 backdrop-blur-sm rounded-2xl p-6 text-center border border-slate-200/50">
+        <h2 class="text-2xl font-semibold mb-4 text-slate-900" style="font-family: 'Playfair Display', serif;">Premium Products</h2>
+        <p class="text-slate-600">Curated selection of luxury Products from renowned designers</p>
+      </div>
+      <div class="bg-white/60 backdrop-blur-sm rounded-2xl p-6 text-center border border-slate-200/50">
+        <h2 class="text-2xl font-semibold mb-4 text-slate-900" style="font-family: 'Playfair Display', serif;">Expert Curation</h2>
+        <p class="text-slate-600">Our fragrances and Products experts help you find the perfect items</p>
+      </div>
+      <div class="bg-white/60 backdrop-blur-sm rounded-2xl p-6 text-center border border-slate-200/50">
+        <h2 class="text-2xl font-semibold mb-4 text-slate-900" style="font-family: 'Playfair Display', serif;">Secure Shopping</h2>
+        <p class="text-slate-600">Safe and secure payment options with fast delivery</p>
+      </div>
+    </div>
+
+    <!-- Featured Products Section -->
+    <div class="mb-16">
+      <h2 class="text-3xl font-bold text-center text-slate-900 mb-8" style="font-family: 'Playfair Display', serif;">
+        Featured Products
+      </h2>
+      
+      {% if featured_products %}
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        {% for product in featured_products %}
+        <a href="/product/{{ product.id }}" class="block bg-white/60 backdrop-blur-sm rounded-2xl p-6 border border-slate-200/50 hover:shadow-lg transition-all">
+          <div class="aspect-square mb-4 rounded-xl overflow-hidden bg-slate-100">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center text-slate-400">
+                <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+            {% endif %}
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900 mb-1">{{ product.name }}</h3>
+          <p class="text-sm text-slate-600 mb-2">{{ product.brand }}</p>
+          <p class="text-rose-600 font-bold">R{{ product.price|floatformat:2 }}</p>
+        </a>
+        {% endfor %}
+      </div>
+      
+
+      {% else %}
+      <div class="text-center py-12 bg-white/60 backdrop-blur-sm rounded-2xl border border-slate-200/50">
+        <p class="text-slate-600 mb-4">No products available yet</p>
+        <a href="/shop" class="inline-block bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg hover:shadow-xl">
+          Browse Shop
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- CTA Button -->
+    <div class="text-center">
+      <a href="/shop" class="inline-block bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg hover:shadow-xl">
+        Explore Products
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

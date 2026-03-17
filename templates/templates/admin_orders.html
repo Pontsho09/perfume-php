@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Orders - Essence Admin{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-serif-display font-bold text-slate-900">Manage Orders</h1>
+    </div>
+
+    <form method="GET" class="mb-6 flex flex-col sm:flex-row flex-wrap gap-4">
+        <div class="flex-1 min-w-[250px] w-full sm:w-auto">
+            <input type="text" name="search" placeholder="Search orders (ID, Customer, Email)..." value="{{ search_query }}"
+                   class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+
+        <div class="w-full sm:w-auto">
+            <select name="status" class="w-full sm:w-auto px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="">All Statuses</option>
+                {{ status_filter_options|raw }}
+            </select>
+        </div>
+
+        <button type="submit" class="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 w-full sm:w-auto">
+            Filter
+        </button>
+    </form>
+
+    <div class="overflow-x-auto rounded-lg shadow-md">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Order ID</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Customer</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Total</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Payment Method</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Delivery Method</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Status</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Date</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Proof of Payment</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider sm:px-6">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-200">
+                {% for order in orders %}
+                <tr>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm sm:px-6">#{{ order.id }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm sm:px-6">
+                        <div class="font-medium text-slate-900">{{ order.customer_name }}</div>
+                        <div class="text-slate-500">{{ order.user.username }}</div>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium sm:px-6">R{{ order.total|floatformat:2 }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm sm:px-6">
+                        {% if order.payment_method == 'eft' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                EFT/Swift
+                            </span>
+                        {% elif order.payment_method == 'bobpay' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                BobPay
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                {{ order.payment_method }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm sm:px-6">
+                        {% if order.delivery_method == 'shipping' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 cursor-pointer hover:bg-purple-200"
+                                  onclick="showDeliveryDetails({{ order.id }}, 'Home Delivery', '{{ order.shipping_address }}')">
+                                Home Delivery
+                            </span>
+                        {% elif order.delivery_method == 'pickup' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 cursor-pointer hover:bg-yellow-200"
+                                  onclick="showDeliveryDetails({{ order.id }}, 'Store Pickup', '{{ order.shipping_address }}')">
+                                Store Pickup
+                            </span>
+                        {% elif order.delivery_method == 'pep_paxi' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 cursor-pointer hover:bg-indigo-200"
+                                  onclick="showDeliveryDetails({{ order.id }}, 'PEP/PAXI', '{{ order.shipping_address }}')">
+                                PEP/PAXI
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 cursor-pointer hover:bg-gray-200"
+                                  onclick="showDeliveryDetails({{ order.id }}, '{{ order.delivery_method }}', '{{ order.shipping_address }}')">
+                                {{ order.delivery_method }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm sm:px-6">
+                        <select onchange="updateOrderStatus({{ order.id }}, this.value)" class="text-xs px-2 py-1 rounded border border-slate-300">
+                            {{ order.status_options|raw }}
+                        </select>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-slate-500 sm:px-6">{{ order.created_at }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm sm:px-6">
+                        {% if order.payment_method == 'eft' %}
+                            {% if order.has_proof %}
+                                <a href="/admin/proof/{{ order.id }}/download" class="text-blue-600 hover:text-blue-900 block">Download</a>
+                                <div class="text-xs text-slate-500">{{ order.proof_status }}</div>
+                            {% else %}
+                                <span class="text-orange-600">No proof uploaded</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-gray-500">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm sm:px-6">
+                        <button onclick="deleteOrder({{ order.id }})" class="text-red-600 hover:text-red-900 cursor-pointer">Delete</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="px-4 py-4 text-center text-slate-500 sm:px-6">No orders found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- CSRF token for AJAX requests -->
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+<script>
+function updateOrderStatus(orderId, newStatus) {
+    const csrfToken = document.querySelector('[name=csrf_token]');
+    if (!csrfToken) {
+        alert('CSRF token not found!');
+        return;
+    }
+
+    const params = new URLSearchParams();
+    params.append('status', newStatus);
+
+    console.log('Updating order', orderId, 'to status', newStatus);
+    console.log('CSRF token:', csrfToken.value);
+    console.log('Request URL:', `/api/admin/orders/${orderId}/update`);
+
+    fetch(`/api/admin/orders/${orderId}/update`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: params,
+        credentials: 'same-origin' // Include session cookie
+    })
+    .then(async response => {
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers.get('content-type'));
+        console.log('Response OK:', response.ok);
+        
+        // Get response text first to handle non-JSON responses
+        const text = await response.text();
+        console.log('Response text:', text);
+        
+        // Check if response is OK
+        if (!response.ok) {
+            throw new Error('Server error: ' + response.status + ' - ' + text.substring(0, 100));
+        }
+        
+        // Check content type
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('Expected JSON response but got: ' + contentType);
+        }
+        
+        // Parse JSON
+        try {
+            return JSON.parse(text);
+        } catch (e) {
+            throw new Error('Failed to parse JSON: ' + e.message + '. Response was: ' + text);
+        }
+    })
+    .then(data => {
+        console.log('Response data:', data);
+        if(data.success) {
+            const message = document.createElement('div');
+            message.className = 'fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg';
+            message.textContent = 'Order status updated successfully!';
+            document.body.appendChild(message);
+
+            setTimeout(() => {
+                document.body.removeChild(message);
+            }, 3000);
+        } else {
+            alert('Failed to update order status: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred: ' + error.message);
+    });
+}
+
+function deleteOrder(orderId) {
+    if (confirm('Are you sure you want to delete this order? This action cannot be undone.')) {
+        fetch(`/api/admin/orders/${orderId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrf_token]').value,
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                const message = document.createElement('div');
+                message.className = 'fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow-lg';
+                message.textContent = 'Order deleted successfully!';
+                document.body.appendChild(message);
+
+                setTimeout(() => {
+                    document.body.removeChild(message);
+                    location.reload();
+                }, 1500);
+            } else {
+                alert('Failed to delete order: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the order.');
+        });
+    }
+}
+
+function showDeliveryDetails(orderId, deliveryMethod, deliveryAddress) {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    backdrop.id = 'delivery-modal-backdrop';
+
+    const modal = document.createElement('div');
+    modal.className = 'bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4';
+
+    let formattedAddress = deliveryAddress.replace(/\n/g, '<br>');
+
+    modal.innerHTML = `
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-slate-900">Delivery Details - Order #${orderId}</h3>
+            <button onclick="closeDeliveryModal()" class="text-slate-500 hover:text-slate-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="space-y-3">
+            <div>
+                <span class="font-medium text-slate-700">Delivery Method:</span>
+                <p class="text-slate-900">${deliveryMethod}</p>
+            </div>
+            <div>
+                <span class="font-medium text-slate-700">Delivery Address:</span>
+                <div class="mt-1 p-3 bg-slate-50 rounded border border-slate-200">
+                    <p class="text-slate-900 whitespace-pre-line">${formattedAddress}</p>
+                </div>
+            </div>
+        </div>
+        <div class="mt-6 flex justify-end">
+            <button onclick="closeDeliveryModal()" class="px-4 py-2 bg-rose-600 text-white rounded hover:bg-rose-700">
+                Close
+            </button>
+        </div>
+    `;
+
+    backdrop.appendChild(modal);
+    document.body.appendChild(backdrop);
+}
+
+function closeDeliveryModal() {
+    const backdrop = document.getElementById('delivery-modal-backdrop');
+    if (backdrop) {
+        backdrop.remove();
+    }
+}
+
+document.addEventListener('click', function(event) {
+    const backdrop = document.getElementById('delivery-modal-backdrop');
+    if (backdrop && event.target === backdrop) {
+        closeDeliveryModal();
+    }
+});
+</script>
+{% endblock %}

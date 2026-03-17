@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Create Product - Essence Admin{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-serif-display font-bold text-slate-900">Create New Product</h1>
+            <a href="/admin/products" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors">
+                Back to Products
+            </a>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="bg-white rounded-lg shadow-md p-8">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-slate-700 mb-2">Product Name *</label>
+                    <input type="text" id="name" name="name" required
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                </div>
+
+                <div>
+                    <label for="brand" class="block text-sm font-medium text-slate-700 mb-2">Brand *</label>
+                    <input type="text" id="brand" name="brand" required
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label for="description" class="block text-sm font-medium text-slate-700 mb-2">Description *</label>
+                <textarea id="description" name="description" rows="4" required
+                          class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div>
+                    <label for="price" class="block text-sm font-medium text-slate-700 mb-2">Price (R) *</label>
+                    <input type="number" id="price" name="price" step="0.01" min="0" required
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                </div>
+
+                <div>
+                    <label for="size_ml" class="block text-sm font-medium text-slate-700 mb-2">Size (ml)</label>
+                    <input type="number" id="size_ml" name="size_ml" min="0"
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                </div>
+
+                <div>
+                    <label for="weight_g" class="block text-sm font-medium text-slate-700 mb-2">Weight (g)</label>
+                    <input type="number" id="weight_g" name="weight_g" min="0"
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label for="color" class="block text-sm font-medium text-slate-700 mb-2">Color</label>
+                    <input type="text" id="color" name="color"
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                </div>
+
+                <div>
+                    <label for="material" class="block text-sm font-medium text-slate-700 mb-2">Material</label>
+                    <input type="text" id="material" name="material"
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label for="dimensions" class="block text-sm font-medium text-slate-700 mb-2">Dimensions</label>
+                <input type="text" id="dimensions" name="dimensions" placeholder="e.g., 10cm x 5cm x 3cm"
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+            </div>
+
+            <div class="mb-6">
+                <label for="notes" class="block text-sm font-medium text-slate-700 mb-2">Notes</label>
+                <textarea id="notes" name="notes" rows="3"
+                          class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500"></textarea>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="block text-sm font-medium text-slate-700">Category</label>
+                    <button type="button" onclick="openCategoryModal()"
+                            class="text-sm px-3 py-1 bg-rose-600 text-white rounded hover:bg-rose-700 transition-colors">
+                        + Add Category
+                    </button>
+                </div>
+                <select id="category_id" name="category_id"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500 bg-white text-slate-900">
+                    <option value="">-- Select a category --</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% empty %}
+                    <option value="" disabled>No categories available</option>
+                    {% endfor %}
+                </select>
+                <p class="text-xs text-slate-500 mt-1">Select a category or add a new one</p>
+            </div>
+
+            <div class="mb-6">
+                <label for="image" class="block text-sm font-medium text-slate-700 mb-2">Product Image</label>
+                <input type="file" id="image" name="image" accept="image/*"
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+                <p class="text-xs text-slate-500 mt-1">Accepted formats: JPG, PNG, GIF, WEBP</p>
+            </div>
+
+            <div class="flex space-x-4 pt-4">
+                <button type="submit" class="px-6 py-3 bg-gradient-to-r from-rose-600 to-rose-700 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow">
+                    Create Product
+                </button>
+                <a href="/admin/products" class="px-6 py-3 bg-slate-200 text-slate-700 font-semibold rounded-lg hover:bg-slate-300 transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Category Modal (Outside main form) -->
+<div id="categoryModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-slate-900">Add New Category</h3>
+            <button onclick="closeCategoryModal()" class="text-slate-500 hover:text-slate-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div id="categoryMessage" class="mb-3 text-sm"></div>
+        <form id="addCategoryForm" onsubmit="addNewCategory(event)">
+            <input type="hidden" id="modal_csrf_token" value="{{ csrf_token }}">
+            <div class="mb-4">
+                <label for="category_name_modal" class="block text-sm font-medium text-slate-700 mb-2">Category Name</label>
+                <input type="text" id="category_name_modal" name="category_name" required
+                       placeholder="e.g., Perfumes, Electronics"
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+            </div>
+            <div class="flex space-x-3">
+                <button type="submit" class="flex-1 px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition-colors">
+                    Add Category
+                </button>
+                <button type="button" onclick="closeCategoryModal()" 
+                        class="flex-1 px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Modal functions
+function openCategoryModal() {
+    document.getElementById('categoryModal').classList.remove('hidden');
+    document.getElementById('category_name_modal').focus();
+}
+
+function closeCategoryModal() {
+    document.getElementById('categoryModal').classList.add('hidden');
+    document.getElementById('categoryMessage').innerHTML = '';
+    document.getElementById('category_name_modal').value = '';
+}
+
+// Close modal when clicking outside
+document.getElementById('categoryModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeCategoryModal();
+    }
+});
+
+// Add new category via AJAX
+function addNewCategory(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const categoryName = document.getElementById('category_name_modal').value.trim();
+    const csrfToken = document.getElementById('modal_csrf_token').value;
+    const messageDiv = document.getElementById('categoryMessage');
+    
+    if (!categoryName) {
+        messageDiv.innerHTML = '<span class="text-red-600">Category name is required</span>';
+        return;
+    }
+    
+    // Disable button during request
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Adding...';
+    
+    // Send AJAX request
+    fetch('/api/admin/categories', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({ name: categoryName })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Add new category to dropdown
+            const select = document.getElementById('category_id');
+            const option = document.createElement('option');
+            option.value = data.category_id;
+            option.textContent = categoryName;
+            option.selected = true;
+            select.appendChild(option);
+            
+            // Show success message
+            messageDiv.innerHTML = '<span class="text-green-600">✓ Category added successfully!</span>';
+            
+            // Close modal after short delay
+            setTimeout(() => {
+                closeCategoryModal();
+                // Reset form and button
+                document.getElementById('addCategoryForm').reset();
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Add Category';
+            }, 1500);
+        } else if (data.exists) {
+            // Category already exists
+            messageDiv.innerHTML = '<span class="text-orange-600">⚠ Category already exists. Selecting it...</span>';
+            
+            // Select existing category
+            const select = document.getElementById('category_id');
+            select.value = data.category_id;
+            
+            setTimeout(() => {
+                closeCategoryModal();
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Add Category';
+            }, 1500);
+        } else {
+            messageDiv.innerHTML = '<span class="text-red-600">✗ ' + (data.error || 'Failed to add category') + '</span>';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Add Category';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        messageDiv.innerHTML = '<span class="text-red-600">✗ An error occurred</span>';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Add Category';
+    });
+}
+</script>
+{% endblock %}

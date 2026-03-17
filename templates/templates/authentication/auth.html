@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Authentication - Essence{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-4" style="min-height: calc(100vh - 200px);">
+    <div class="w-full max-w-md">
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center mb-8">
+                {% if admin_login %}
+                <div class="inline-block px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-semibold mb-2">
+                    Admin Access
+                </div>
+                {% endif %}
+                <h1 class="text-3xl font-bold text-slate-900 mb-2 font-serif-display">
+                    {% if admin_login %}Admin Login{% else %}Welcome to Eyedea & Co{% endif %}
+                </h1>
+                <p class="text-slate-600">
+                    {% if admin_login %}Sign in to access the admin dashboard{% else %}Create your account or sign in to continue{% endif %}
+                </p>
+            </div>
+
+            {% if messages %}
+            <div class="mb-6">
+                {% for message in messages %}
+                <div class="p-3 bg-{% if message.type == 'error' %}red{% elif message.type == 'success' %}green{% else %}blue{% endif %}-100 text-{% if message.type == 'error' %}red{% elif message.type == 'success' %}green{% else %}blue{% endif %}-700 rounded-lg text-sm mb-2">
+                    {{ message.message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="flex gap-4 mb-6">
+                <a href="/auth?mode=login" 
+                   class="flex-1 py-3 px-4 text-center rounded-lg font-semibold transition-all {% if mode != 'signup' %}bg-gradient-to-r from-rose-600 to-rose-700 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %}">
+                    Sign In
+                </a>
+                <a href="/auth?mode=signup" 
+                   class="flex-1 py-3 px-4 text-center rounded-lg font-semibold transition-all {% if mode == 'signup' %}bg-gradient-to-r from-rose-600 to-rose-700 text-white{% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %}">
+                    Sign Up
+                </a>
+            </div>
+
+            {% if is_signup_mode %}
+                <form method="post" action="/auth?mode=signup" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-slate-700 mb-1">
+                            Username
+                        </label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            required
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                            placeholder="Choose a username"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-slate-700 mb-1">
+                            Email
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            required
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                            placeholder="your@email.com"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-slate-700 mb-1">
+                            Password
+                        </label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            required
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                            placeholder="••••••••"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="confirm_password" class="block text-sm font-medium text-slate-700 mb-1">
+                            Confirm Password
+                        </label>
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            required
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                            placeholder="••••••••"
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="w-full py-3 px-4 bg-gradient-to-r from-rose-600 to-rose-700 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow"
+                    >
+                        Create Account
+                    </button>
+                </form>
+            {% else %}
+                <form method="post" action="/auth?mode=login" class="space-y-4">
+                    {% csrf_token %}
+                    {% if admin_login %}
+                    <input type="hidden" name="admin_login" value="1">
+                    {% endif %}
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-slate-700 mb-1">
+                            Username or Email
+                        </label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            required
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                            placeholder="Enter your username or email"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-slate-700 mb-1">
+                            Password
+                        </label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            required
+                            class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                            placeholder="••••••••"
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="w-full py-3 px-4 bg-gradient-to-r from-rose-600 to-rose-700 text-white font-semibold rounded-lg hover:shadow-lg transition-shadow"
+                    >
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <p class="text-slate-600 text-sm">
+                        <a href="/auth/forgot-password" class="text-rose-600 font-semibold hover:underline">
+                            Forgot Password?
+                        </a>
+                    </p>
+                </div>
+            {% endif %}
+
+            <div class="mt-6 text-center">
+                <p class="text-slate-600 text-sm">
+                    By continuing, you agree to our Terms of Service and Privacy Policy.
+                </p>
+                {% if not admin_login %}
+                <p class="text-slate-600 text-sm mt-2">
+                    <a href="/admin/login" class="text-rose-600 font-semibold hover:underline">
+                        Admin Login
+                    </a>
+                </p>
+                {% else %}
+                <p class="text-slate-600 text-sm mt-2">
+                    <a href="/create-superuser" class="text-rose-600 font-semibold hover:underline">
+                        Create Admin Account
+                    </a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

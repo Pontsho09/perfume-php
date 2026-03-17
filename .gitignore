@@ -1,0 +1,45 @@
+# .gitignore for Essence PHP Application
+
+# Environment files
+.env
+
+# Uploaded files
+uploads/*
+!uploads/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Composer
+/vendor/
+composer.lock
+
+# Node modules (if using frontend build tools)
+node_modules/
+package-lock.json
+
+# Cache
+cache/
+*.cache
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Database backups
+*.sql.backup
+backups/

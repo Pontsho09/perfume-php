@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}{% if product %}Edit Product{% else %}Create Product{% endif %} - Essence Admin{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <h1 class="text-3xl font-serif-display font-bold text-slate-900 mb-6">
+        {% if product %}Edit Product - {{ product.name }}{% else %}Create New Product{% endif %}
+    </h1>
+
+    <div class="bg-white p-6 rounded-lg shadow-md max-w-2xl">
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div>
+                <label for="name" class="block text-sm font-medium text-slate-700 mb-1">Name *</label>
+                <input type="text" name="name" id="name" value="{{ product.name }}" required
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
+
+            <div>
+                <label for="brand" class="block text-sm font-medium text-slate-700 mb-1">Brand *</label>
+                <input type="text" name="brand" id="brand" value="{{ product.brand }}" required
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
+
+            <div>
+                <label for="category_id" class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                <div class="flex items-center space-x-2">
+                    <select name="category_id" id="category_id"
+                            class="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        <option value="">Select a category</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if product.category_id == category.id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <a href="/admin/categories" target="_blank" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                        Manage
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <label for="description" class="block text-sm font-medium text-slate-700 mb-1">Description *</label>
+                <textarea name="description" id="description" rows="4" required
+                          class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">{{ product.description }}</textarea>
+            </div>
+
+            <div>
+                <label for="price" class="block text-sm font-medium text-slate-700 mb-1">Price (R) *</label>
+                <input type="number" name="price" id="price" value="{{ product.price }}" step="0.01" min="0" required
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
+
+            <div>
+                <label for="image" class="block text-sm font-medium text-slate-700 mb-1">Image</label>
+                <input type="file" name="image" id="image" accept="image/*"
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+                {% if product and product.image %}
+                    <div class="mt-2">
+                        <p class="text-sm text-slate-600">Current Image:</p>
+                        <img src="/serve_image.php?file={{ product.image }}" alt="{{ product.name }}" class="mt-1 max-h-32 object-contain border rounded">
+                    </div>
+                {% elif product %}
+                    <div class="mt-2">
+                        <p class="text-sm text-slate-600">No image uploaded</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="size_ml" class="block text-sm font-medium text-slate-700 mb-1">Size (ml)</label>
+                    <input type="number" name="size_ml" id="size_ml" value="{{ product.size_ml }}" min="0"
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+
+                <div>
+                    <label for="weight_g" class="block text-sm font-medium text-slate-700 mb-1">Weight (g)</label>
+                    <input type="number" name="weight_g" id="weight_g" value="{{ product.weight_g }}" min="0"
+                           class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+            </div>
+
+            <div>
+                <label for="dimensions" class="block text-sm font-medium text-slate-700 mb-1">Dimensions</label>
+                <input type="text" name="dimensions" id="dimensions" value="{{ product.dimensions }}" placeholder="e.g., 10x5x3 cm"
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
+
+            <div>
+                <label for="color" class="block text-sm font-medium text-slate-700 mb-1">Color</label>
+                <input type="text" name="color" id="color" value="{{ product.color }}"
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
+
+            <div>
+                <label for="material" class="block text-sm font-medium text-slate-700 mb-1">Material</label>
+                <input type="text" name="material" id="material" value="{{ product.material }}"
+                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
+
+            <div>
+                <label for="notes" class="block text-sm font-medium text-slate-700 mb-1">Notes</label>
+                <textarea name="notes" id="notes" rows="3"
+                          class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">{{ product.notes }}</textarea>
+            </div>
+
+            <div class="flex space-x-4 pt-4">
+                <button type="submit" class="px-6 py-3 bg-rose-600 text-white rounded-lg hover:bg-rose-700 font-semibold">
+                    {% if product %}Update Product{% else %}Create Product{% endif %}
+                </button>
+                <a href="/admin/products" class="px-6 py-3 bg-slate-300 text-slate-700 rounded-lg hover:bg-slate-400 font-semibold">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
